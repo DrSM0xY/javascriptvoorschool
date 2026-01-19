@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<title>Splitsen tot ...</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding-top: 20px;
+}
+#options {
+    margin-bottom: 30px;
+    font-size: 18px;
+}
+#options label {
+    margin-right: 20px;
+}
+#options select, #options input {
+    font-size: 18px;
+    padding: 5px;
+}
+#container {
+    text-align: center;
+}
+.house {
+    width: 200px;
+    margin: 0 auto;
+}
+/* Dak */
+.roof {
+    width: 0;
+    height: 0;
+    border-left: 100px solid transparent;
+    border-right: 100px solid transparent;
+    border-bottom: 80px solid #ddd;
+    position: relative;
+}
+.roof span {
+    position: absolute;
+    top: 30px;
+    left: -15px;
+    width: 30px;
+    text-align: center;
+    font-size: 28px;
+    font-weight: bold;
+    color: red;
+}
+/* Muren */
+.walls {
+    display: flex;
+}
+.box {
+    width: 100px;
+    height: 70px;
+    border: 2px solid #444;
+    background: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 26px;
+}
+.box input {
+    width: 80%;
+    font-size: 26px;
+    text-align: center;
+    border: none;
+    outline: none;
+}
+.correct {
+    color: green;
+}
+.wrong {
+    color: red;
+}
+#message {
+    margin-top: 15px;
+    font-size: 20px;
+}
+#score {
+    margin-top: 20px;
+    font-size: 24px;
+    font-weight: bold;
+}
+button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 18px;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<div id="options">
+    <label>
+        Maximaal getal:
+        <select id="maxTotal">
+            <script>
+                for (let i = 1; i <= 20; i++) {
+                    document.write(`<option value="${i}" ${i === 10 ? 'selected' : ''}>${i}</option>`);
+                }
+            </script>
+        </select>
+    </label>
+
+    <label>
+        Aantal oefeningen:
+        <input type="number" id="numRounds" min="10" max="100" value="10">
+    </label>
+
+    <button id="startBtn">Start / Herstart</button>
+</div>
+
+<div id="container">
+    <div class="house">
+        <div class="roof">
+            <span id="total">10</span>
+        </div>
+        <div class="walls">
+            <div class="box" id="given">3</div>
+            <div class="box">
+                <input type="number" id="answer" autocomplete="off" />
+            </div>
+        </div>
+    </div>
+    <div id="message"></div>
+    <div id="score"></div>
+</div>
+
+<script>
+let maxTotal = 10;
+let maxRounds = 10;
+let total = 10;
+let given = 0;
+let correct = 0;
+let round = 0;
+let isFirstAttempt = true;
+
+const totalEl = document.getElementById("total");
+const givenEl = document.getElementById("given");
+const answerEl = document.getElementById("answer");
+const messageEl = document.getElementById("message");
+const scoreEl = document.getElementById("score");
+const maxTotalSelect = document.getElementById("maxTotal");
+const numRoundsInput = document.getElementById("numRounds");
+const startBtn = document.getElementById("startBtn");
+
+function startGame() {
+    maxTotal = parseInt(maxTotalSelect.value);
+    maxRounds = parseInt(numRoundsInput.value);
+
+    if (isNaN(maxRounds) || maxRounds < 10 || maxRounds > 100) {
+        maxRounds = 10;
+        numRoundsInput.value = 10;
+    }
+
+    correct = 0;
+    round = 0;
+    scoreEl.textContent = "";
+    messageEl.textContent = "";
+    newExercise();
+}
+
+function newExercise() {
+    if (round >= maxRounds) {
+        scoreEl.textContent = `Klaar! Juist: ${correct} van ${maxRounds}, Gemist: ${maxRounds - correct}`;
+        answerEl.disabled = true;
+        return;
+    }
+
+    total = Math.floor(Math.random() * maxTotal) + 1;
+    given = Math.floor(Math.random() * (total + 1));
+
+    totalEl.textContent = total;
+    givenEl.textContent = given;
+
+    answerEl.value = "";
+    answerEl.classList.remove("correct", "wrong");
+    answerEl.disabled = false;
+    answerEl.focus();
+    messageEl.textContent = "";
+
+    isFirstAttempt = true;
+    round++;
+}
+
+answerEl.addEventListener("input", () => {
+    const value = Number(answerEl.value);
+    answerEl.classList.remove("correct", "wrong");
+
+    if (answerEl.value === "") return;
+
+    if (value + given === total) {
+        answerEl.classList.add("correct");
+        answerEl.disabled = true;
+
+        if (isFirstAttempt) {
+            correct++;
+        }
+
+        setTimeout(newExercise, 1000);
+    } else {
+        answerEl.classList.add("wrong");
+        isFirstAttempt = false;
+
+        setTimeout(() => {
+            answerEl.classList.remove("wrong");
+            answerEl.value = "";
+            answerEl.focus();
+        }, 1000);
+    }
+});
+
+startBtn.addEventListener("click", startGame);
+
+startGame();
+</script>
+
+</body>
+</html>
