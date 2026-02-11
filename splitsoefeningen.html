@@ -174,8 +174,8 @@ function newExercise() {
         return;
     }
 
-    total = Math.floor(Math.random() * maxTotal) + 1;
-    given = Math.floor(Math.random() * (total + 1));
+    total = Math.ceil(Math.pow(Math.random(), 0.5) * maxTotal);
+    given = Math.round(((Math.random() + Math.random()) / 2) * total);
 
     totalEl.textContent = total;
     givenEl.textContent = given;
@@ -224,3 +224,4 @@ startGame();
 
 </body>
 </html>
+
